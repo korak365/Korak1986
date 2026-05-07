@@ -1,0 +1,67 @@
+// Import Apify SDK and Crawlee
+import { Actor } from 'apify';
+import { CheerioCrawler, Dataset } from 'crawlee';
+
+await Actor.init();
+
+// Actor inputs
+const {
+    startUrls = [],
+    thresholdPricePerSqFt = 300,
+    maxRequestsPerCrawl = 50,
+} = (await Actor.getInput()) ?? {};
+
+const proxyConfiguration = await Actor.createProxyConfiguration();
+
+// Function to parse property data
+const parseProperty = async ($, url, platform) => {
+    const title = $('h1').text().trim() || $('.property-address').text().trim();
+    const priceString = $('meta[property="og:price:amount"]').attr('content') || $('.price').text();
+    const sqFtString = $('.sqft').text().match(/\d+/g)?.join('') || $('meta[property="og:floorArea"]').attr('content');
+
+    const price = parseInt(priceString.replace(/[^0-9]/g, ''));
+    const sqFt = parseInt(sqFtString?.replace(/[^0-9]/g, '')) || null;
+    const pricePerSqFt = sqFt ? price / sqFt : null;
+
+    const location = $('meta[property="og:postal-code"]').attr('content') || $('.address').text().split(',').pop().trim();
+    const propertyId = url.split('/').pop().split('?')[0];
+
+    return { platform, propertyId, title, price, sqFt, pricePerSqFt, location, url };
+};
+
+// Zillow crawler
+const zillowCrawler = new CheerioCrawler({
+    proxyConfiguration,
+    maxRequestsPerCrawl,
+    async requestHandler({ request, $, log }) {
+        log.info(`Scraping Zillow listing: ${request.loadedUrl}`);
+        const property = await parseProperty($, request.loadedUrl, 'Zillow');
+        if (property.pricePerSqFt && property.pricePerSqFt < thresholdPricePerSqFt) {
+            await Dataset.pushData(property);
+        }
+    },
+});
+
+// Redfin crawler
+const redfinCrawler = new CheerioCrawler({
+    proxyConfiguration,
+    maxRequestsPerCrawl,
+    async requestHandler({ request, $, log }) {
+        log.info(`Scraping Redfin listing: ${request.loadedUrl}`);
+        const property = await parseProperty($, request.loadedUrl, 'Redfin');
+        if (property.pricePerSqFt && property.pricePerSqFt < thresholdPricePerSqFt) {
+            await Dataset.pushData(property);
+        }
+    },
+});
+
+// Start crawlers
+log.info('Starting Zillow scraper...');
+await zillowCrawler.run(startUrls.filter((url) => url.includes('zillow.com')));
+
+log.info('Starting Redfin scraper...');
+await redfinCrawler.run(startUrls.filter((url) => url.includes('redfin.com')));
+
+log.info('Scraping finished.');
+
+await Actor.exit();

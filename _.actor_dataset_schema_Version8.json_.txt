@@ -1,0 +1,78 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "platform": {
+            "type": "string",
+            "title": "Platform"
+        },
+        "propertyId": {
+            "type": "string",
+            "title": "Property ID"
+        },
+        "title": {
+            "type": "string",
+            "title": "Listing Title"
+        },
+        "price": {
+            "type": "number",
+            "title": "Price"
+        },
+        "sqFt": {
+            "type": "number",
+            "title": "Square Footage"
+        },
+        "pricePerSqFt": {
+            "type": "number",
+            "title": "Price Per Square Foot"
+        },
+        "location": {
+            "type": "string",
+            "title": "Location (ZIP Code)"
+        },
+        "url": {
+            "type": "string",
+            "title": "Listing URL"
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Overview",
+            "transformation": {
+                "fields": ["platform", "propertyId", "title", "price", "pricePerSqFt", "location", "url"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "platform": {
+                        "label": "Platform",
+                        "format": "text"
+                    },
+                    "propertyId": {
+                        "label": "Property ID",
+                        "format": "text"
+                    },
+                    "title": {
+                        "label": "Title",
+                        "format": "text"
+                    },
+                    "price": {
+                        "label": "Price ($)",
+                        "format": "number"
+                    },
+                    "pricePerSqFt": {
+                        "label": "Price per SqFt ($)",
+                        "format": "number"
+                    },
+                    "location": {
+                        "label": "ZIP Code",
+                        "format": "text"
+                    },
+                    "url": {
+                        "label": "URL",
+                        "format": "link"
+                    }
+                }
+            }
+        }
+    }
+}

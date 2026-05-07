@@ -1,0 +1,33 @@
+{
+    "title": "Input schema for Zillow/Redfin Arbitrage Tool",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "startUrls": {
+            "title": "Start URLs",
+            "type": "array",
+            "description": "List of Zillow/Redfin ZIP code search URLs to scrape.",
+            "editor": "requestListSources",
+            "prefill": [
+                {
+                    "url": "https://www.zillow.com/homes/new-york-NY-10001_rb/"
+                },
+                {
+                    "url": "https://www.redfin.com/zipcode/10001"
+                }
+            ]
+        },
+        "thresholdPricePerSqFt": {
+            "title": "Price-per-Square-Foot Threshold",
+            "type": "number",
+            "description": "Filter properties with anomalies below this threshold.",
+            "default": 300
+        },
+        "maxRequestsPerCrawl": {
+            "title": "Max Requests per Crawl",
+            "type": "integer",
+            "description": "Limit the number of pages to scrape.",
+            "default": 50
+        }
+    }
+}

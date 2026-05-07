@@ -1,0 +1,17 @@
+{
+    "actorSpecification": 1,
+    "name": "zillow-redfin-arbitrage-tool",
+    "title": "Zillow/Redfin Arbitrage Tool",
+    "description": "Scrapes Zillow and Redfin property listings to find price-per-square-foot anomalies in specific ZIP codes.",
+    "version": "0.0",
+    "meta": {
+        "templateId": "ai-generated-actor",
+        "generatedBy": "copilot-2026"
+    },
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "../Dockerfile"
+}
